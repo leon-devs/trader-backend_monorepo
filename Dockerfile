@@ -19,13 +19,11 @@ RUN --mount=type=secret,id=github_user \
     export GITHUB_USER=$(cat /run/secrets/github_user) && \
     export GITHUB_PASSWORD=$(cat /run/secrets/github_password) && \
     echo -e "machine github.com\nlogin ${GITHUB_USER}\npassword ${GITHUB_PASSWORD}" > "${HOME}/.netrc" && \
-    chmod 600 "${HOME}/.netrc"
-
-RUN go mod download
+    chmod 600 "${HOME}/.netrc" && \
+    go mod download && \
+    rm -f "${HOME}/.netrc"
 
 RUN CGO_ENABLED=0 go build -a -o application cmd/app/main.go
-
-RUN rm -f "${HOME}/.netrc"
 
 FROM alpine AS main
 
