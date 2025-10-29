@@ -7,7 +7,6 @@ import (
 
 	"github.com/leon-devs/trader-backend_monorepo/internal/domain"
 	"github.com/leon-devs/trader-backend_monorepo/internal/ports"
-	"github.com/leon-devs/trader-backend_monorepo/pkg/apierrors"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 )
@@ -27,17 +26,17 @@ func NewStrategiesRepository(strategiesColl *mongo.Collection) ports.StrategiesR
 func (repo *strategiesRepo) Insert(ctx context.Context, strategy *domain.Strategy) (string, error) {
 	strategyDTO, err := fromStrategyCoreToDTO(strategy)
 	if err != nil {
-		return "", apierrors.NewBadRequestError(err.Error())
+		return "", fmt.Errorf("errr")
 	}
 
 	result, err := repo.strategiesColl.InsertOne(ctx, strategyDTO)
 	if err != nil {
-		return "", apierrors.NewInternalServerError("error creating strategy")
+		return "", fmt.Errorf("errr")
 	}
 
 	strategyID, ok := result.InsertedID.(bson.ObjectID)
 	if !ok {
-		return "", apierrors.NewInternalServerError("error getting inserted id")
+		return "", fmt.Errorf("errr")
 	}
 
 	return strategyID.Hex(), nil
@@ -46,7 +45,7 @@ func (repo *strategiesRepo) Insert(ctx context.Context, strategy *domain.Strateg
 func (repo *strategiesRepo) GetByID(ctx context.Context, id string) (*domain.Strategy, error) {
 	mongoID, err := bson.ObjectIDFromHex(id)
 	if err != nil {
-		return nil, apierrors.NewBadRequestError(fmt.Sprintf("invalid strategy id: '%s'", id))
+		return nil, fmt.Errorf("errr")
 	}
 
 	filter := bson.M{
@@ -56,15 +55,15 @@ func (repo *strategiesRepo) GetByID(ctx context.Context, id string) (*domain.Str
 	result := repo.strategiesColl.FindOne(ctx, filter)
 	if result.Err() != nil {
 		if errors.Is(result.Err(), mongo.ErrNoDocuments) {
-			return nil, apierrors.NewNotFoundError(fmt.Sprintf("strategy '%s' not found", id))
+			return nil, fmt.Errorf("errr")
 		}
 
-		return nil, apierrors.NewInternalServerError("error getting strategy by id")
+		return nil, fmt.Errorf("errr")
 	}
 
 	var strategyDTO StrategyDTO
 	if err = result.Decode(&strategyDTO); err != nil {
-		return nil, apierrors.NewInternalServerError(fmt.Sprintf("error getting strategy '%s'", id))
+		return nil, fmt.Errorf("errr")
 	}
 
 	strategy := fromStrategyDTOToCore(strategyDTO)
